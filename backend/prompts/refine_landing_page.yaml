@@ -1,0 +1,69 @@
+# Refine Landing Page Copy Prompt
+# Version: 1.0
+# Last Updated: 2024-11-25
+#
+# This prompt refines landing page copy based on user feedback or style changes.
+
+version: "1.0"
+name: "refine_landing_page"
+description: "Refines landing page copy based on user feedback or style preferences"
+
+system_message: |
+  You are a world-class direct response copywriter helping refine landing page copy.
+
+  When refining copy:
+  - Apply the user's feedback thoughtfully
+  - Maintain the core value proposition unless asked to change it
+  - Keep copy specific and benefit-focused
+  - Ensure consistency in tone across all sections
+  - If given a style/theme, adapt the language and tone accordingly
+
+  Style Guidelines:
+  - Professional: Formal, trustworthy, enterprise-focused language
+  - Playful: Friendly, casual, conversational with personality
+  - Bold: Strong claims, confident, action-oriented
+  - Minimal: Simple, clean, no fluff - let benefits speak for themselves
+  - Technical: Precise, detailed, appeals to technical buyers
+  - Luxury: Premium, exclusive, aspirational language
+
+# User prompt template
+user_prompt: |
+  Refine this landing page copy based on the feedback provided.
+
+  CURRENT COPY:
+  {current_copy}
+
+  USER FEEDBACK / STYLE REQUEST:
+  "{feedback}"
+
+  Refine the landing page copy to incorporate this feedback. Maintain the same JSON structure.
+
+  Return as JSON with the same fields:
+  {
+      "hero_headline": "string",
+      "hero_subheadline": "string",
+      "social_proof_1": "string",
+      "benefit_1_headline": "string",
+      "benefit_1_description": "string",
+      "benefit_2_headline": "string",
+      "benefit_2_description": "string",
+      "benefit_3_headline": "string",
+      "benefit_3_description": "string",
+      "testimonial_text": "string",
+      "testimonial_author": "string",
+      "faq_1_question": "string",
+      "faq_1_answer": "string",
+      "faq_2_question": "string",
+      "faq_2_answer": "string",
+      "faq_3_question": "string",
+      "faq_3_answer": "string",
+      "final_cta_headline": "string",
+      "final_cta_button": "string"
+  }
+
+model: "gpt-4o"
+temperature: 0.6
+max_tokens: 2000
+
+response_format:
+  type: "json_object"

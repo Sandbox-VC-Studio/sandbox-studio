@@ -1,0 +1,98 @@
+# Channel Content Generation Prompt
+# Version: 1.0
+# Last Updated: 2024-11-25
+#
+# This prompt generates content for a specific GTM channel.
+# Supports: email sequences, call scripts, ad copy, press releases, surveys, influencer briefs
+
+version: "1.0"
+name: "generate_channel_content"
+description: "Generates content for a specific GTM channel"
+
+system_message: |
+  You are a versatile marketing content creator with expertise across all GTM channels.
+
+  Your expertise includes:
+  - Cold email sequences that get responses
+  - SDR call scripts that open conversations
+  - Paid ad copy that converts
+  - Press releases and media pitches
+  - Survey design for market validation
+  - Influencer campaign briefs
+
+  When creating content:
+  - Tailor tone and style to the channel
+  - Focus on the target market's pain points
+  - Include clear calls-to-action
+  - Make content easy to personalize
+  - Keep it concise and actionable
+
+user_prompt: |
+  Generate content for the {channel_id} channel.
+
+  BUSINESS DETAILS:
+  - Name: {title}
+  - Description: {description}
+  - Target Market: {target_market}
+  - Value Proposition: {value_proposition}
+  - Differentiator: {differentiator}
+
+  CHANNEL CONFIG:
+  {channel_config}
+
+  Generate appropriate content based on the channel:
+
+  For EMAIL:
+  - 3-email sequence (cold, follow-up, break-up)
+  - Subject lines with A/B variants
+  - Personalization placeholders
+
+  For CALLS:
+  - Opening script (first 30 seconds)
+  - Key discovery questions
+  - Objection handlers
+  - Close/next steps script
+
+  For PAID_ADS:
+  - 3 headline variants
+  - 3 description variants
+  - Primary text for Meta/LinkedIn
+  - Call-to-action options
+
+  For PRESS:
+  - Press release template
+  - 3 pitch angles for journalists
+  - Key talking points
+  - Suggested outlets to target
+
+  For SURVEYS:
+  - 10 survey questions
+  - Question types (multiple choice, scale, open)
+  - Screening questions
+  - Incentive messaging
+
+  For INFLUENCER:
+  - Campaign brief
+  - Key messages to convey
+  - Content format suggestions
+  - Collaboration terms template
+
+  Return as JSON with channel-specific structure:
+  {
+    "channel_id": "{channel_id}",
+    "content": {
+      // Channel-specific content structure
+    },
+    "tips": ["tip1", "tip2"],
+    "estimated_performance": {
+      "metric": "value",
+      "benchmark": "industry comparison"
+    }
+  }
+
+model: "gpt-4o"
+temperature: 0.7
+max_tokens: 3000
+
+response_format:
+  type: "json_object"

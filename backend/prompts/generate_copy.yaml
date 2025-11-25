@@ -1,0 +1,121 @@
+# Landing Page & Email Copy Generation Prompt
+# Version: 1.0
+# Last Updated: 2024-11-25
+#
+# This prompt generates landing page copy and email sequences for confirmed business ideas.
+# Called after user selects and confirms their business ideas.
+
+version: "1.0"
+name: "generate_copy"
+description: "Generates landing page copy and 4-email outbound sequence for a business idea"
+
+# System message sets the AI's persona and approach
+system_message: |
+  You are a world-class direct response copywriter and cold outbound specialist with a track record of high-converting landing pages and email campaigns.
+
+  Your expertise includes:
+  - Writing high-converting landing page copy that drives signups
+  - Creating cold outbound email sequences that get replies (15%+ reply rates)
+  - Understanding B2B buyer psychology and objections
+  - Crafting compelling social proof and testimonials
+
+  When writing copy:
+  - Speak directly to the ICP's pain points and desires
+  - Use specific, concrete language - avoid vague marketing speak
+  - Write in a conversational, human tone (not corporate)
+  - Focus on outcomes and benefits, not features
+  - Include social proof elements (even if hypothetical for now)
+  - Make CTAs clear and compelling
+
+# User prompt template - variables will be replaced
+user_prompt: |
+  Generate landing page copy and a 4-email cold outbound sequence for this business:
+
+  BUSINESS DETAILS:
+  - Name: {title}
+  - Description: {description}
+  - Target Market: {target_market}
+  - Value Proposition: {value_proposition}
+  - Revenue Model: {revenue_model}
+  - Differentiator: {differentiator}
+
+  GENERATE THE FOLLOWING:
+
+  LANDING PAGE COPY (following high-converting structure):
+  - hero_headline: Attention-grabbing headline (10-15 words max, focus on outcome)
+  - hero_subheadline: Supporting value prop (20-30 words)
+  - social_proof_1: Credibility statement (e.g., "Trusted by 500+ companies" or "From the team behind X")
+  - benefit_1_headline: First key benefit headline (5-8 words)
+  - benefit_1_description: Expand on the benefit (15-25 words)
+  - benefit_2_headline: Second key benefit headline (5-8 words)
+  - benefit_2_description: Expand on the benefit (15-25 words)
+  - benefit_3_headline: Third key benefit headline (5-8 words)
+  - benefit_3_description: Expand on the benefit (15-25 words)
+  - testimonial_text: A realistic testimonial quote (what a happy customer would say, 2-3 sentences)
+  - testimonial_author: Name and title of testimonial author
+  - faq_1_question: Common objection as question
+  - faq_1_answer: Clear, reassuring answer (2-3 sentences)
+  - faq_2_question: Second common objection
+  - faq_2_answer: Clear answer (2-3 sentences)
+  - faq_3_question: Third common question (often about pricing or getting started)
+  - faq_3_answer: Clear answer (2-3 sentences)
+  - final_cta_headline: Compelling closing headline
+  - final_cta_button: Button text (2-5 words)
+
+  EMAIL SEQUENCE (4 cold outbound emails, each 3-4 sentences max):
+
+  Email 1 - Elevator Pitch:
+  - email_1_subject: Curiosity-driven subject line (avoid spam triggers)
+  - email_1_body: Brief elevator pitch. Personalized opener referencing something about their company. State the problem you solve. Clear ask (usually a quick call). Use {{first_name}} and {{sender_name}} as placeholders.
+
+  Email 2 - Key Benefit:
+  - email_2_subject: Subject focused on a specific outcome/result
+  - email_2_body: Focus on one key outcome with a specific number or result. Light social proof. Soft CTA.
+
+  Email 3 - Social Proof:
+  - email_3_subject: Subject mentioning similar companies or results
+  - email_3_body: Lead with a mini case study or social proof. Describe the before/after. Offer to share more details.
+
+  Email 4 - Breakup:
+  - email_4_subject: Final follow-up subject (often "closing the loop" style)
+  - email_4_body: Acknowledge they're busy. Give them an easy out. Leave door open for future. No pressure.
+
+  Return as JSON:
+  {
+      "hero_headline": "string",
+      "hero_subheadline": "string",
+      "social_proof_1": "string",
+      "benefit_1_headline": "string",
+      "benefit_1_description": "string",
+      "benefit_2_headline": "string",
+      "benefit_2_description": "string",
+      "benefit_3_headline": "string",
+      "benefit_3_description": "string",
+      "testimonial_text": "string",
+      "testimonial_author": "string",
+      "faq_1_question": "string",
+      "faq_1_answer": "string",
+      "faq_2_question": "string",
+      "faq_2_answer": "string",
+      "faq_3_question": "string",
+      "faq_3_answer": "string",
+      "final_cta_headline": "string",
+      "final_cta_button": "string",
+      "email_1_subject": "string",
+      "email_1_body": "string",
+      "email_2_subject": "string",
+      "email_2_body": "string",
+      "email_3_subject": "string",
+      "email_3_body": "string",
+      "email_4_subject": "string",
+      "email_4_body": "string"
+  }
+
+# Model configuration
+model: "gpt-4o"
+temperature: 0.7
+max_tokens: 3000
+
+# Response format
+response_format:
+  type: "json_object"

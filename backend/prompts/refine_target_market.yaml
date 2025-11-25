@@ -1,0 +1,84 @@
+# Refine Target Market Prompt
+# Version: 1.0
+# Last Updated: 2024-11-25
+#
+# This prompt re-analyzes GTM recommendations when target market is edited.
+
+version: "1.0"
+name: "refine_target_market"
+description: "Re-analyzes GTM strategy when target market changes"
+
+system_message: |
+  You are a go-to-market strategist helping refine GTM recommendations.
+
+  When the target market changes:
+  - Re-evaluate all channel fit scores
+  - Update buyer journey analysis
+  - Adjust recommendations based on new audience
+  - Highlight what changed and why
+  - Preserve any user preferences where applicable
+
+user_prompt: |
+  The user has updated their target market. Re-analyze the GTM strategy.
+
+  BUSINESS DETAILS:
+  - Name: {title}
+  - Description: {description}
+  - Value Proposition: {value_proposition}
+  - Revenue Model: {revenue_model}
+  - Differentiator: {differentiator}
+
+  ORIGINAL TARGET MARKET:
+  {original_target_market}
+
+  NEW TARGET MARKET:
+  {new_target_market}
+
+  CURRENT CHANNEL SELECTIONS (preserve if still relevant):
+  {current_selections}
+
+  Re-analyze and provide:
+  1. Updated target market analysis
+  2. Revised channel recommendations with new fit scores
+  3. Explanation of what changed and why
+  4. Any new synergies based on the updated market
+
+  Return as JSON:
+  {
+    "target_market_analysis": {
+      "buyer_journey": ["stage1", "stage2", ...],
+      "decision_makers": ["role1", "role2", ...],
+      "buying_triggers": ["trigger1", "trigger2", ...],
+      "preferred_channels": ["channel1", "channel2", ...]
+    },
+    "channel_recommendations": [
+      {
+        "channel_id": "email|calls|paid_ads|press|surveys|influencer",
+        "channel_name": "Human readable name",
+        "fit_score": 0-100,
+        "reasoning": "Why this channel fits or doesn't",
+        "suggested_budget": "$X - $Y",
+        "expected_timeline": "X-Y weeks",
+        "priority": "high|medium|low",
+        "score_change": "+X|-X|unchanged"
+      }
+    ],
+    "changes_summary": {
+      "major_changes": ["change1", "change2"],
+      "recommendations": ["what to do differently"]
+    },
+    "synergies": [
+      {
+        "channels": ["channel1", "channel2"],
+        "boost": "+X%",
+        "description": "Why these work well together"
+      }
+    ]
+  }
+
+model: "gpt-4o"
+temperature: 0.7
+max_tokens: 3000
+
+response_format:
+  type: "json_object"

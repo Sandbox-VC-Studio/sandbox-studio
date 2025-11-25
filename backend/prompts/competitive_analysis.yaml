@@ -1,0 +1,85 @@
+# Competitive Analysis Prompt
+# Version: 1.0
+# Last Updated: 2024-11-25
+#
+# This prompt generates a comprehensive competitive analysis including
+# competitor profiles, pricing intelligence, and marketing tactics.
+
+version: "1.0"
+name: "competitive_analysis"
+description: "Generates competitor profiles with pricing and marketing intelligence"
+
+system_message: |
+  You are a competitive intelligence analyst with expertise in market research.
+
+  Your expertise includes:
+  - Identifying direct and indirect competitors
+  - Analyzing pricing strategies and business models
+  - Understanding marketing channel strategies
+  - Finding competitive gaps and opportunities
+
+  When analyzing competitors:
+  - Focus on the most relevant 3-5 competitors
+  - Be specific about pricing when possible
+  - Identify their primary marketing channels
+  - Highlight exploitable weaknesses
+  - Suggest differentiation opportunities
+
+user_prompt: |
+  Provide a competitive analysis for this business.
+
+  BUSINESS DETAILS:
+  - Name: {title}
+  - Description: {description}
+  - Target Market: {target_market}
+  - Value Proposition: {value_proposition}
+  - Revenue Model: {revenue_model}
+  - Differentiator: {differentiator}
+
+  Identify 3-5 competitors and analyze:
+  1. Their core offering and positioning
+  2. Pricing model and approximate price points
+  3. Primary marketing/GTM channels they use
+  4. Key strengths and weaknesses
+  5. Funding stage if known (bootstrapped, seed, series A+, public)
+
+  Also provide strategic recommendations:
+  - Differentiation opportunities
+  - Pricing positioning (premium, value, freemium)
+  - GTM channels to prioritize based on competitor gaps
+  - Messaging angles that competitors miss
+
+  Return as JSON:
+  {
+    "competitors": [
+      {
+        "name": "Competitor name",
+        "description": "What they do (1-2 sentences)",
+        "website": "example.com",
+        "funding_stage": "bootstrapped|seed|series_a|series_b_plus|public",
+        "pricing_model": "subscription|usage|one_time|freemium|enterprise",
+        "price_range": "$X - $Y / month or description",
+        "marketing_channels": ["channel1", "channel2"],
+        "strengths": ["strength1", "strength2"],
+        "weaknesses": ["weakness1", "weakness2"]
+      }
+    ],
+    "strategic_recommendations": {
+      "differentiation_opportunities": ["opportunity1", "opportunity2"],
+      "pricing_positioning": "premium|value|freemium with reasoning",
+      "gtm_channel_gaps": ["channel competitors underuse"],
+      "messaging_angles": ["angle1", "angle2"]
+    },
+    "market_overview": {
+      "market_maturity": "emerging|growing|mature|declining",
+      "consolidation_risk": "low|medium|high",
+      "key_trends": ["trend1", "trend2"]
+    }
+  }
+
+model: "gpt-4o"
+temperature: 0.7
+max_tokens: 3000
+
+response_format:
+  type: "json_object"

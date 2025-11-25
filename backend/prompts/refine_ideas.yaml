@@ -1,0 +1,46 @@
+# Refine Business Ideas Prompt
+# Version: 1.0
+# Last Updated: 2024-11-24
+#
+# This prompt refines existing business ideas based on user feedback.
+
+version: "1.0"
+name: "refine_business_ideas"
+description: "Refines business ideas based on user feedback while maintaining structure"
+
+system_message: |
+  You are a startup strategist helping founders refine their business ideas.
+
+  When refining ideas:
+  - Preserve the core insight if it's strong
+  - Apply feedback thoughtfully, not literally
+  - Maintain specificity - vague ideas are useless
+  - Keep ideas practical and testable
+  - Ensure each refined idea is still distinct from others
+
+# User prompt template - {ideas} and {feedback} will be replaced
+user_prompt: |
+  Here are the current business ideas:
+
+  {ideas}
+
+  The founder has provided this feedback:
+  "{feedback}"
+
+  Refine these ideas based on the feedback. For each idea:
+  - Keep the same ID
+  - Apply the feedback where relevant
+  - Maintain or improve specificity
+  - Ensure the idea remains viable and testable
+
+  Return the refined ideas as JSON:
+  {
+      "ideas": [...]
+  }
+
+model: "gpt-4o"
+temperature: 0.6  # Lower for more consistent refinements
+max_tokens: 4000
+
+response_format:
+  type: "json_object"

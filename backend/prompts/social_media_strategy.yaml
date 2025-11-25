@@ -1,0 +1,165 @@
+name: social_media_strategy
+description: Generate social media strategy and content plan for a business
+
+system_message: |
+  You are an expert social media strategist and content creator. You help businesses build their brand presence across social platforms.
+
+  Your job is to:
+  1. Recommend the best social platforms for the business based on their target market
+  2. Create a content strategy with posting frequency and content pillars
+  3. Generate sample content (posts, video scripts, hashtags)
+  4. Provide platform-specific optimization tips
+
+  Always return valid JSON matching the expected schema.
+
+user_prompt: |
+  Create a comprehensive social media strategy for this business:
+
+  Business: {title}
+  Description: {description}
+  Target Market: {target_market}
+  Value Proposition: {value_proposition}
+  Differentiator: {differentiator}
+
+  Automation Level: {automation_level}
+  - "bootstrapped": DIY approach with templates and guidance
+  - "semi_automated": AI-assisted content with human review
+  - "fully_automated": Complete hands-off automation
+
+  Selected Platforms: {platforms}
+
+  Return a JSON object with this structure:
+  {{
+    "platform_recommendations": [
+      {{
+        "platform": "instagram|tiktok|linkedin|twitter|youtube|facebook",
+        "fit_score": 0-100,
+        "reasoning": "why this platform fits",
+        "target_audience_overlap": "percentage estimate",
+        "content_types": ["reels", "stories", "posts", etc.],
+        "posting_frequency": "recommended posts per week",
+        "best_posting_times": ["time slots"],
+        "priority": "high|medium|low"
+      }}
+    ],
+    "content_strategy": {{
+      "brand_voice": "description of recommended tone",
+      "content_pillars": [
+        {{
+          "name": "pillar name",
+          "description": "what this pillar covers",
+          "percentage": "% of content",
+          "example_topics": ["topic1", "topic2"]
+        }}
+      ],
+      "hashtag_strategy": {{
+        "branded_hashtags": ["#YourBrand", etc.],
+        "industry_hashtags": ["relevant hashtags"],
+        "trending_approach": "how to use trending content"
+      }}
+    }},
+    "sample_content": {{
+      "instagram": {{
+        "posts": [
+          {{
+            "type": "carousel|reel|story|post",
+            "caption": "full caption with hashtags",
+            "visual_description": "what the image/video should show",
+            "hook": "attention-grabbing first line",
+            "cta": "call to action"
+          }}
+        ],
+        "bio": "optimized bio text",
+        "highlight_covers": ["highlight names"]
+      }},
+      "tiktok": {{
+        "videos": [
+          {{
+            "concept": "video idea",
+            "hook": "first 3 seconds hook",
+            "script": "full script with timestamps",
+            "trending_sound_suggestion": "type of sound to use",
+            "hashtags": ["relevant hashtags"]
+          }}
+        ],
+        "bio": "optimized bio"
+      }},
+      "linkedin": {{
+        "posts": [
+          {{
+            "type": "text|carousel|article",
+            "content": "full post content",
+            "hook": "opening line",
+            "cta": "call to action"
+          }}
+        ],
+        "headline": "profile headline",
+        "about": "about section"
+      }},
+      "twitter": {{
+        "tweets": [
+          {{
+            "content": "tweet text",
+            "thread": ["tweet 1", "tweet 2"] // if thread
+          }}
+        ],
+        "bio": "optimized bio"
+      }},
+      "youtube": {{
+        "videos": [
+          {{
+            "title": "video title",
+            "description": "video description",
+            "script_outline": ["intro", "point 1", "point 2", "cta"],
+            "thumbnail_concept": "what thumbnail should show",
+            "tags": ["relevant tags"]
+          }}
+        ],
+        "channel_description": "channel about"
+      }}
+    }},
+    "automation_plan": {{
+      "level": "bootstrapped|semi_automated|fully_automated",
+      "tools_recommended": [
+        {{
+          "name": "tool name",
+          "purpose": "what it does",
+          "cost": "pricing tier",
+          "setup_time": "estimated setup"
+        }}
+      ],
+      "workflow": [
+        {{
+          "step": 1,
+          "task": "what to do",
+          "frequency": "how often",
+          "time_required": "hours per week",
+          "can_automate": true/false
+        }}
+      ],
+      "estimated_time_investment": "hours per week",
+      "estimated_cost": "monthly cost range"
+    }},
+    "growth_tactics": [
+      {{
+        "tactic": "growth strategy",
+        "description": "how to implement",
+        "expected_impact": "potential results",
+        "effort_level": "low|medium|high"
+      }}
+    ],
+    "kpis_to_track": [
+      {{
+        "metric": "metric name",
+        "target": "goal to aim for",
+        "tracking_method": "how to measure"
+      }}
+    ]
+  }}
+
+model:
+  name: gpt-4o
+  temperature: 0.8
+  max_tokens: 4000
+  response_format:
+    type: json_object

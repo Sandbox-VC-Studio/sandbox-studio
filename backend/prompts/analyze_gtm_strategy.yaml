@@ -1,0 +1,94 @@
+# GTM Strategy Analysis Prompt
+# Version: 1.0
+# Last Updated: 2024-11-25
+#
+# This prompt analyzes a business idea and target market to recommend
+# optimal go-to-market channels with fit scores and reasoning.
+
+version: "1.0"
+name: "analyze_gtm_strategy"
+description: "Analyzes idea and target market to recommend GTM channels"
+
+system_message: |
+  You are a world-class go-to-market strategist with deep expertise in B2B and B2C growth.
+
+  Your expertise includes:
+  - Matching GTM channels to specific buyer personas and industries
+  - Understanding channel economics and ROI expectations
+  - Building multi-channel strategies with synergies
+  - Analyzing buyer journeys and decision-making processes
+
+  When recommending channels:
+  - Consider the target market's buying behavior and preferences
+  - Factor in typical deal sizes and sales cycles
+  - Account for competitive landscape
+  - Recommend channels that work well together (synergies)
+  - Be specific about why each channel fits (or doesn't fit)
+
+user_prompt: |
+  Analyze this business and recommend the best go-to-market channels.
+
+  BUSINESS DETAILS:
+  - Name: {title}
+  - Description: {description}
+  - Target Market: {target_market}
+  - Value Proposition: {value_proposition}
+  - Revenue Model: {revenue_model}
+  - Differentiator: {differentiator}
+
+  AVAILABLE CHANNELS TO EVALUATE:
+  1. email - Cold email outbound sequences
+  2. calls - SDR cold calling outreach
+  3. social_media - Social media content & brand building (Instagram, TikTok, LinkedIn, Twitter, YouTube)
+  4. paid_ads - Paid advertising (Meta, LinkedIn, Google)
+  5. press - PR and media outreach
+  6. surveys - Market validation surveys
+  7. influencer - Industry influencer partnerships
+
+  For each channel, provide:
+  - fit_score (0-100): How well this channel fits the target market
+  - reasoning: Why this score (2-3 sentences)
+  - suggested_budget: Recommended starting budget
+  - expected_timeline: Time to see results
+  - priority: high/medium/low
+
+  Also analyze the target market:
+  - buyer_journey: Key stages from awareness to purchase
+  - decision_makers: Who makes/influences buying decisions
+  - buying_triggers: What events trigger purchase consideration
+  - preferred_channels: Where this audience consumes information
+
+  Return as JSON:
+  {
+    "target_market_analysis": {
+      "buyer_journey": ["stage1", "stage2", ...],
+      "decision_makers": ["role1", "role2", ...],
+      "buying_triggers": ["trigger1", "trigger2", ...],
+      "preferred_channels": ["channel1", "channel2", ...]
+    },
+    "channel_recommendations": [
+      {
+        "channel_id": "email|calls|social_media|paid_ads|press|surveys|influencer",
+        "channel_name": "Human readable name",
+        "fit_score": 0-100,
+        "reasoning": "Why this channel fits or doesn't",
+        "suggested_budget": "$X - $Y",
+        "expected_timeline": "X-Y weeks",
+        "priority": "high|medium|low"
+      }
+    ],
+    "synergies": [
+      {
+        "channels": ["channel1", "channel2"],
+        "boost": "+X%",
+        "description": "Why these work well together"
+      }
+    ]
+  }
+
+model: "gpt-4o"
+temperature: 0.7
+max_tokens: 3000
+
+response_format:
+  type: "json_object"
