@@ -72,6 +72,13 @@ async def generate_ideas_from_input(idea_input: IdeaInput):
         return BusinessIdeasResponse(**result)
 
     except Exception as e:
+        error_msg = str(e).lower()
+        # Check for rate limiting errors
+        if "429" in error_msg or "rate limit" in error_msg or "too many requests" in error_msg:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="OpenAI API rate limit exceeded. Please wait a moment and try again."
+            )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to generate business ideas: {str(e)}"

@@ -70,9 +70,7 @@ user_prompt: |
   }
 
 # Model configuration
-model: "gpt-4o"
-temperature: 0.8  # Higher for more creative ideas
-max_tokens: 4000
+model: "gpt-5.1"
 
 # Response format
 response_format:

@@ -29,7 +29,7 @@ async def generate_gtm_insights(context_data: Dict[str, Any]) -> Tuple[str, List
 
         # Call OpenAI API
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-5.1",
             messages=[
                 {
                     "role": "system",
@@ -199,7 +199,7 @@ async def generate_landing_page_copy(
         """
 
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-5.1",
             messages=[
                 {
                     "role": "system",
@@ -287,7 +287,7 @@ async def expand_idea_to_experiments(idea: str) -> Dict[str, Any]:
         """
 
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-5.1",
             messages=[
                 {
                     "role": "system",
@@ -336,7 +336,7 @@ async def refine_experiments(
         """
 
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model="gpt-5.1",
             messages=[
                 {
                     "role": "system",
@@ -436,8 +436,6 @@ async def generate_business_ideas(idea: str) -> Dict[str, Any]:
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.7),
-            max_tokens=model_config.get('max_tokens', 4000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 
@@ -486,8 +484,6 @@ async def refine_business_ideas(
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.6),
-            max_tokens=model_config.get('max_tokens', 4000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 
@@ -537,8 +533,6 @@ async def generate_landing_page_for_idea(idea: Dict[str, Any]) -> Dict[str, Any]
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.7),
-            max_tokens=model_config.get('max_tokens', 2000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 
@@ -615,8 +609,6 @@ async def refine_landing_page(
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.6),
-            max_tokens=model_config.get('max_tokens', 2000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 
@@ -660,8 +652,6 @@ async def analyze_gtm_strategy(idea: Dict[str, Any]) -> Dict[str, Any]:
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.7),
-            max_tokens=model_config.get('max_tokens', 3000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 
@@ -698,8 +688,6 @@ async def generate_competitive_analysis(idea: Dict[str, Any]) -> Dict[str, Any]:
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.7),
-            max_tokens=model_config.get('max_tokens', 3000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 
@@ -741,8 +729,6 @@ async def generate_channel_content(
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.7),
-            max_tokens=model_config.get('max_tokens', 3000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 
@@ -786,8 +772,6 @@ async def refine_gtm_for_target_market(
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.7),
-            max_tokens=model_config.get('max_tokens', 3000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 
@@ -833,8 +817,6 @@ async def generate_social_media_strategy(
                 {"role": "system", "content": system_message},
                 {"role": "user", "content": user_prompt}
             ],
-            temperature=model_config.get('temperature', 0.8),
-            max_tokens=model_config.get('max_tokens', 4000),
             response_format=model_config.get('response_format', {"type": "json_object"})
         )
 

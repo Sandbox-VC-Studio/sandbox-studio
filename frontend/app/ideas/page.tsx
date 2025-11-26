@@ -92,7 +92,10 @@ export default function IdeasPage() {
       })
 
       if (!response.ok) {
-        throw new Error('Failed to generate ideas')
+        // Parse error message from API response
+        const errorData = await response.json().catch(() => ({}))
+        const errorMessage = errorData.detail || `Failed to generate ideas (${response.status})`
+        throw new Error(errorMessage)
       }
 
       const data = await response.json()
@@ -215,14 +218,24 @@ export default function IdeasPage() {
     )
   }
 
-  // No ideas yet
+  // No ideas yet or error state
   if (!ideasData && !isLoading) {
     return (
       <div className="min-h-screen aurora-bg flex flex-col">
         <Header />
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <h2 className="text-xl font-semibold text-foreground mb-4">No idea provided</h2>
+          <div className="text-center max-w-md px-4">
+            {error ? (
+              <>
+                <div className="w-12 h-12 rounded-full bg-destructive/20 flex items-center justify-center mx-auto mb-4">
+                  <span className="text-destructive text-xl">!</span>
+                </div>
+                <h2 className="text-xl font-semibold text-foreground mb-2">Something went wrong</h2>
+                <p className="text-muted-foreground mb-6">{error}</p>
+              </>
+            ) : (
+              <h2 className="text-xl font-semibold text-foreground mb-4">No idea provided</h2>
+            )}
             <Link href="/">
               <Button className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
                 <ArrowLeft className="h-4 w-4" />

@@ -61,9 +61,7 @@ user_prompt: |
       "final_cta_button": "string"
   }
 
-model: "gpt-4o"
-temperature: 0.6
-max_tokens: 2000
+model: "gpt-5.1"
 
 response_format:
   type: "json_object"

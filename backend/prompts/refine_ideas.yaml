@@ -38,9 +38,7 @@ user_prompt: |
       "ideas": [...]
   }
 
-model: "gpt-4o"
-temperature: 0.6  # Lower for more consistent refinements
-max_tokens: 4000
+model: "gpt-5.1"
 
 response_format:
   type: "json_object"

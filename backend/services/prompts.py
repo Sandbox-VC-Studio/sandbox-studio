@@ -74,9 +74,7 @@ def get_model_config(name: str) -> Dict[str, Any]:
     """Get model configuration for a prompt."""
     config = load_prompt(name)
     return {
-        'model': config.get('model', 'gpt-4o'),
-        'temperature': config.get('temperature', 0.7),
-        'max_tokens': config.get('max_tokens', 4000),
+        'model': config.get('model', 'gpt-5.1'),
         'response_format': config.get('response_format', {'type': 'json_object'})
     }
 
@@ -103,7 +101,7 @@ def list_prompts() -> Dict[str, Dict[str, str]]:
         prompts[name] = {
             'version': config.get('version', 'unknown'),
             'description': config.get('description', ''),
-            'model': config.get('model', 'gpt-4o')
+            'model': config.get('model', 'gpt-5.1')
         }
 
     return prompts
