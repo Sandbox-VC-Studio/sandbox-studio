@@ -71,6 +71,11 @@ export default function IdeasPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const hasFetchedRef = useRef(false)
 
+  // Progressive reveal state
+  const [visibleCount, setVisibleCount] = useState(0)
+  const [isRevealing, setIsRevealing] = useState(false)
+  const revealIntervalRef = useRef<NodeJS.Timeout | null>(null)
+
   // Fetch ideas on mount if we have an idea param
   // Using a ref to prevent re-fetching on re-renders
   useEffect(() => {
@@ -80,16 +85,71 @@ export default function IdeasPage() {
     }
   }, [initialIdea])
 
+  // Progressive reveal effect - triggers when ideasData arrives
+  useEffect(() => {
+    // Only start reveal when we have new data and haven't started revealing yet
+    if (!ideasData?.ideas.length || isRevealing) return
+
+    const totalIdeas = ideasData.ideas.length
+    setIsRevealing(true)
+
+    // Show first card immediately
+    setVisibleCount(1)
+
+    // If only one idea, we're done
+    if (totalIdeas <= 1) {
+      setIsRevealing(false)
+      return
+    }
+
+    // Reveal remaining ideas one by one with staggered timing
+    let currentCount = 1
+    revealIntervalRef.current = setInterval(() => {
+      currentCount += 1
+      setVisibleCount(currentCount)
+
+      if (currentCount >= totalIdeas) {
+        if (revealIntervalRef.current) {
+          clearInterval(revealIntervalRef.current)
+          revealIntervalRef.current = null
+        }
+        setIsRevealing(false)
+      }
+    }, 350) // 350ms between each card
+
+    return () => {
+      if (revealIntervalRef.current) {
+        clearInterval(revealIntervalRef.current)
+        revealIntervalRef.current = null
+      }
+    }
+  }, [ideasData]) // Only depend on ideasData - isRevealing is checked but not a dependency
+
   const generateIdeas = async (idea: string) => {
     setIsLoading(true)
     setError(null)
+    // Reset reveal state for new generation
+    setVisibleCount(0)
+    setIsRevealing(false)
+    setIdeasData(null)
+    if (revealIntervalRef.current) {
+      clearInterval(revealIntervalRef.current)
+      revealIntervalRef.current = null
+    }
+
+    // Set up a 90 second timeout
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 90000)
 
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/onboarding/generate-ideas`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idea })
+        body: JSON.stringify({ idea }),
+        signal: controller.signal
       })
+
+      clearTimeout(timeoutId)
 
       if (!response.ok) {
         // Parse error message from API response
@@ -99,10 +159,19 @@ export default function IdeasPage() {
       }
 
       const data = await response.json()
+      // Validate the response has the expected structure
+      if (!data?.ideas || !Array.isArray(data.ideas) || data.ideas.length === 0) {
+        throw new Error('Invalid response: No ideas returned from API')
+      }
       setIdeasData(data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      if (err instanceof Error && err.name === 'AbortError') {
+        setError('Request timed out. Please try again.')
+      } else {
+        setError(err instanceof Error ? err.message : 'Something went wrong')
+      }
     } finally {
+      clearTimeout(timeoutId)
       setIsLoading(false)
     }
   }
@@ -173,25 +242,22 @@ export default function IdeasPage() {
 
   // Header component
   const Header = () => (
-    <header className="fixed top-0 left-0 right-0 z-50">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm">
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 transition-colors">
-              <span className="text-primary font-bold text-sm">VF</span>
-            </div>
+          <Link href="/" className="group">
             <span className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors">
-              Venture Factory
+              Sandbox Studio
             </span>
           </Link>
           <div className="flex items-center gap-2">
             <Link href="/portal">
               <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground hover:bg-white/5">
                 <LayoutDashboard className="h-4 w-4" />
-                <span className="hidden sm:inline">Operator Portal</span>
+                <span className="hidden sm:inline">Portal</span>
               </Button>
             </Link>
-            <Link href="/login">
+            <Link href="/auth/signin">
               <Button size="sm" className="bg-primary/10 text-primary hover:bg-primary/20 border-0">
                 Sign In
               </Button>
@@ -210,8 +276,9 @@ export default function IdeasPage() {
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-foreground mb-2">Generating Business Ideas</h2>
-            <p className="text-muted-foreground">AI is creating 10 unique business concepts for you to review...</p>
+            <h2 className="text-xl font-semibold text-foreground mb-2">Analyzing Your Idea</h2>
+            <p className="text-muted-foreground mb-2">Creating tailored business concepts...</p>
+            <p className="text-sm text-muted-foreground/70">This typically takes 30-60 seconds</p>
           </div>
         </div>
       </div>
@@ -273,70 +340,84 @@ export default function IdeasPage() {
           </div>
         )}
 
-        {/* AI Refinement Section */}
-        <div className="gradient-border mb-6">
-          <Card className="bg-card/80 backdrop-blur border-0">
-            <CardContent className="py-4">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <div className="flex-1">
-                  <Input
-                    placeholder="Ask AI to refine ideas... e.g., 'Make them more focused on enterprise customers'"
-                    value={refinePrompt}
-                    onChange={(e) => setRefinePrompt(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && refineMode && handleRefine()}
-                    className="bg-secondary/50 border-border/50"
-                  />
+        {/* AI Refinement Section - Hidden during reveal */}
+        {!isRevealing && visibleCount > 0 && (
+          <div className="gradient-border mb-6">
+            <Card className="bg-card/80 backdrop-blur border-0">
+              <CardContent className="py-4">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="flex-1">
+                    <Input
+                      placeholder="Ask AI to refine ideas... e.g., 'Make them more focused on enterprise customers'"
+                      value={refinePrompt}
+                      onChange={(e) => setRefinePrompt(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && refineMode && handleRefine()}
+                      className="bg-secondary/50 border-border/50"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => { setRefineMode('all'); if (refinePrompt.trim()) handleRefine(); }}
+                      disabled={!refinePrompt.trim() || isRefining}
+                      variant="outline"
+                      size="sm"
+                      className={`gap-2 border-primary/50 text-primary hover:bg-primary/10 ${refineMode === 'all' ? 'bg-primary/20' : ''}`}
+                    >
+                      {isRefining && refineMode === 'all' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                      Refine All
+                    </Button>
+                    <Button
+                      onClick={() => { setRefineMode('selected'); if (refinePrompt.trim() && selectedIds.size > 0) handleRefine(); }}
+                      disabled={!refinePrompt.trim() || isRefining || selectedIds.size === 0}
+                      variant="outline"
+                      size="sm"
+                      className={`gap-2 border-primary/50 text-primary hover:bg-primary/10 ${refineMode === 'selected' ? 'bg-primary/20' : ''}`}
+                    >
+                      {isRefining && refineMode === 'selected' ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                      Refine Selected ({selectedIds.size})
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <Button
-                    onClick={() => { setRefineMode('all'); if (refinePrompt.trim()) handleRefine(); }}
-                    disabled={!refinePrompt.trim() || isRefining}
-                    variant="outline"
-                    size="sm"
-                    className={`gap-2 border-primary/50 text-primary hover:bg-primary/10 ${refineMode === 'all' ? 'bg-primary/20' : ''}`}
-                  >
-                    {isRefining && refineMode === 'all' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                    Refine All
-                  </Button>
-                  <Button
-                    onClick={() => { setRefineMode('selected'); if (refinePrompt.trim() && selectedIds.size > 0) handleRefine(); }}
-                    disabled={!refinePrompt.trim() || isRefining || selectedIds.size === 0}
-                    variant="outline"
-                    size="sm"
-                    className={`gap-2 border-primary/50 text-primary hover:bg-primary/10 ${refineMode === 'selected' ? 'bg-primary/20' : ''}`}
-                  >
-                    {isRefining && refineMode === 'selected' ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                    Refine Selected ({selectedIds.size})
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Selection Controls */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSelectAll}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              {selectedIds.size === ideasData?.ideas.length ? 'Deselect All' : 'Select All'}
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              {selectedIds.size} of {ideasData?.ideas.length || 0} selected
-            </span>
+              </CardContent>
+            </Card>
           </div>
-        </div>
+        )}
 
-        {/* Ideas List */}
+        {/* Selection Controls - Hidden during reveal */}
+        {!isRevealing && visibleCount > 0 && (
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSelectAll}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                {selectedIds.size === ideasData?.ideas.length ? 'Deselect All' : 'Select All'}
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                {selectedIds.size} of {ideasData?.ideas.length || 0} selected
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Progress indicator during reveal */}
+        {isRevealing && (
+          <div className="mb-6 flex items-center justify-center gap-3">
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+            <p className="text-muted-foreground">
+              Generating business {Math.min(visibleCount + 1, ideasData?.ideas.length || 10)} of {ideasData?.ideas.length || 10}...
+            </p>
+          </div>
+        )}
+
+        {/* Ideas List with Progressive Reveal */}
         <div className="space-y-4 mb-8">
-          {ideasData?.ideas.map((idea) => (
+          {ideasData?.ideas.slice(0, visibleCount).map((idea, index) => (
             <div
               key={idea.id}
-              className={`gradient-border transition-all ${selectedIds.has(idea.id) ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''}`}
+              className={`gradient-border transition-all animate-fade-slide-up ${selectedIds.has(idea.id) ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''}`}
             >
               <Card className="bg-card/80 backdrop-blur border-0">
                 <CardContent className="p-5">

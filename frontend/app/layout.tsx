@@ -7,8 +7,8 @@ import { Providers } from '@/components/providers'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Venture Factory - Rapid Business Experimentation',
-  description: 'Validate business ideas through data-driven go-to-market testing',
+  title: 'Sandbox Studio - From Idea to Profitable Business',
+  description: 'Validate business ideas through data-driven go-to-market testing. Test with outbound, score demand, get execution playbooks, and access capital.',
 }
 
 export default function RootLayout({

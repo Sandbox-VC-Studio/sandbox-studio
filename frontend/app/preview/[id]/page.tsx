@@ -2,9 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { ArrowLeft, Check, Zap, Shield, HeadphonesIcon, ChevronDown, ChevronUp, Edit3 } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, ChevronUp, Edit3, Menu, X } from 'lucide-react'
 import Link from 'next/link'
 
 interface BusinessIdea {
@@ -36,6 +34,18 @@ interface BusinessIdea {
   final_cta_button?: string
 }
 
+// Bold Minimalism - Crimson Theme Colors
+const theme = {
+  primary: '#dc2626',
+  secondary: '#991b1b',
+  accent: '#ef4444',
+  background: '#ffffff',
+  surface: '#fef2f2',
+  text: '#1a1a1a',
+  textSecondary: '#525252',
+  border: '#fee2e2',
+}
+
 export default function PreviewPage() {
   const params = useParams()
   const router = useRouter()
@@ -43,6 +53,7 @@ export default function PreviewPage() {
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     const stored = sessionStorage.getItem('selectedIdeas')
@@ -59,17 +70,21 @@ export default function PreviewPage() {
     e.preventDefault()
     if (email) {
       setSubmitted(true)
-      // In production, this would send to an API
     }
   }
 
   if (!idea) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-900 to-slate-800 flex items-center justify-center">
-        <div className="text-center text-white">
-          <p className="text-xl mb-4">Landing page not found</p>
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: theme.background }}>
+        <div className="text-center">
+          <p className="text-xl mb-4" style={{ color: theme.text }}>Landing page not found</p>
           <Link href="/launch">
-            <Button>Back to Launch</Button>
+            <button
+              className="px-6 py-3 font-bold rounded-lg transition-colors"
+              style={{ backgroundColor: theme.primary, color: '#ffffff' }}
+            >
+              Back to Launch
+            </button>
           </Link>
         </div>
       </div>
@@ -83,112 +98,215 @@ export default function PreviewPage() {
   ].filter(f => f.question && f.answer)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
-      {/* Edit Bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur border-b border-white/10">
-        <div className="container mx-auto px-4 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen" style={{ backgroundColor: theme.background }}>
+      {/* Edit Bar - Only visible in preview mode */}
+      <div className="fixed top-0 left-0 right-0 z-[60] border-b" style={{ backgroundColor: theme.text, borderColor: theme.text }}>
+        <div className="container mx-auto px-6 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-3">
             <button
               onClick={() => router.back()}
-              className="text-white/70 hover:text-white flex items-center gap-1 text-sm"
+              className="flex items-center gap-1 text-sm font-medium transition-colors hover:opacity-70"
+              style={{ color: 'rgba(255,255,255,0.7)' }}
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to Editor
+              Back
             </button>
-            <span className="text-white/50">|</span>
-            <span className="text-white font-medium">{idea.title}</span>
-            <span className="px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400 text-xs">Preview Mode</span>
+            <span style={{ color: 'rgba(255,255,255,0.3)' }}>|</span>
+            <span className="px-2 py-0.5 rounded text-xs font-semibold" style={{ backgroundColor: theme.primary, color: '#ffffff' }}>
+              Preview Mode
+            </span>
           </div>
           <Link href="/launch">
-            <Button size="sm" variant="outline" className="gap-2 border-white/20 text-white hover:bg-white/10">
+            <button className="flex items-center gap-2 px-3 py-1.5 text-sm font-semibold rounded-lg transition-colors hover:opacity-80" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#ffffff' }}>
               <Edit3 className="h-3.5 w-3.5" />
-              Edit Copy
-            </Button>
+              Edit
+            </button>
           </Link>
         </div>
       </div>
 
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4">
-        <div className="container mx-auto max-w-4xl text-center">
-          {/* Social Proof Badge */}
+      {/* Site Navigation */}
+      <nav className="fixed top-[41px] left-0 right-0 z-50 backdrop-blur-sm border-b" style={{ backgroundColor: 'rgba(255,255,255,0.95)', borderColor: theme.border }}>
+        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+          {/* Logo / Brand */}
+          <a href="#hero" className="text-xl font-black tracking-tight transition-colors hover:opacity-70" style={{ color: theme.text }}>
+            {idea.title}
+          </a>
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-8">
+            <a href="#benefits" className="text-sm font-medium transition-colors hover:opacity-70" style={{ color: theme.textSecondary }}>
+              Benefits
+            </a>
+            {idea.testimonial_text && (
+              <a href="#testimonial" className="text-sm font-medium transition-colors hover:opacity-70" style={{ color: theme.textSecondary }}>
+                Testimonials
+              </a>
+            )}
+            {idea.faq_1_question && (
+              <a href="#faq" className="text-sm font-medium transition-colors hover:opacity-70" style={{ color: theme.textSecondary }}>
+                FAQ
+              </a>
+            )}
+            <a
+              href="#cta"
+              className="px-5 py-2 text-sm font-bold rounded-lg transition-colors"
+              style={{ backgroundColor: theme.primary, color: '#ffffff' }}
+              onMouseOver={(e) => e.currentTarget.style.backgroundColor = theme.secondary}
+              onMouseOut={(e) => e.currentTarget.style.backgroundColor = theme.primary}
+            >
+              Get Started
+            </a>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            className="md:hidden p-2"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            style={{ color: theme.text }}
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t px-6 py-4 space-y-4" style={{ backgroundColor: theme.background, borderColor: theme.border }}>
+            <a
+              href="#benefits"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block text-sm font-medium"
+              style={{ color: theme.textSecondary }}
+            >
+              Benefits
+            </a>
+            {idea.testimonial_text && (
+              <a
+                href="#testimonial"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-sm font-medium"
+                style={{ color: theme.textSecondary }}
+              >
+                Testimonials
+              </a>
+            )}
+            {idea.faq_1_question && (
+              <a
+                href="#faq"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-sm font-medium"
+                style={{ color: theme.textSecondary }}
+              >
+                FAQ
+              </a>
+            )}
+            <a
+              href="#cta"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block w-full text-center px-5 py-3 text-sm font-bold rounded-lg"
+              style={{ backgroundColor: theme.primary, color: '#ffffff' }}
+            >
+              Get Started
+            </a>
+          </div>
+        )}
+      </nav>
+
+      {/* Hero Section - Bold Minimalism */}
+      <section id="hero" className="pt-44 pb-24 px-6">
+        <div className="container mx-auto max-w-4xl">
+          {/* Social Proof */}
           {idea.social_proof_1 && (
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8">
-              <div className="flex -space-x-2">
-                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-400 to-purple-500" />
-                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-green-400 to-blue-500" />
-                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-orange-400 to-pink-500" />
-              </div>
-              <span className="text-white/70 text-sm">{idea.social_proof_1}</span>
-            </div>
+            <p className="text-sm font-medium uppercase tracking-widest mb-8" style={{ color: theme.textSecondary }}>
+              {idea.social_proof_1}
+            </p>
           )}
 
-          {/* Headline */}
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+          {/* Bold Headline */}
+          <h1
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.95] mb-8"
+            style={{ color: theme.text }}
+          >
             {idea.hero_headline || idea.title}
           </h1>
 
-          {/* Subheadline */}
-          <p className="text-xl text-white/70 mb-10 max-w-2xl mx-auto">
+          {/* Subheadline - Light weight */}
+          <p className="text-xl sm:text-2xl font-light leading-relaxed max-w-2xl mb-16" style={{ color: theme.textSecondary }}>
             {idea.hero_subheadline || idea.description}
           </p>
 
-          {/* CTA Form */}
+          {/* CTA Form - Clean & Minimal */}
           {!submitted ? (
-            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-              <Input
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 max-w-xl">
+              <input
                 type="email"
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-white/50 h-12"
                 required
+                className="flex-1 px-6 py-4 text-lg rounded-lg border-2 focus:outline-none transition-colors"
+                style={{
+                  borderColor: theme.border,
+                  color: theme.text,
+                  backgroundColor: theme.background,
+                }}
+                onFocus={(e) => e.target.style.borderColor = theme.primary}
+                onBlur={(e) => e.target.style.borderColor = theme.border}
               />
-              <Button type="submit" size="lg" className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white border-0 h-12 px-8">
+              <button
+                type="submit"
+                className="px-8 py-4 text-lg font-bold rounded-lg transition-colors"
+                style={{ backgroundColor: theme.primary, color: '#ffffff' }}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = theme.secondary}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = theme.primary}
+              >
                 {idea.final_cta_button || 'Get Started'}
-              </Button>
+              </button>
             </form>
           ) : (
-            <div className="bg-green-500/20 border border-green-500/30 rounded-lg p-4 max-w-md mx-auto">
-              <div className="flex items-center justify-center gap-2 text-green-400">
-                <Check className="h-5 w-5" />
-                <span>Thanks! We'll be in touch soon.</span>
-              </div>
+            <div className="flex items-center gap-2 px-6 py-4 rounded-lg max-w-xl" style={{ backgroundColor: '#dcfce7', color: '#166534' }}>
+              <Check className="h-5 w-5" />
+              <span className="font-medium">Thanks! We'll be in touch soon.</span>
             </div>
           )}
         </div>
       </section>
 
       {/* Benefits Section */}
-      <section className="py-20 px-4 bg-white/5">
-        <div className="container mx-auto max-w-6xl">
-          <h2 className="text-3xl font-bold text-white text-center mb-12">Why Choose {idea.title}?</h2>
-          <div className="grid md:grid-cols-3 gap-8">
+      <section id="benefits" className="py-24 px-6 border-t" style={{ borderColor: theme.border }}>
+        <div className="container mx-auto max-w-4xl">
+          <h2 className="text-sm font-bold uppercase tracking-widest mb-16" style={{ color: theme.textSecondary }}>
+            Why Choose Us
+          </h2>
+          <div className="grid md:grid-cols-3 gap-x-16 gap-y-12">
             {idea.benefit_1_headline && (
-              <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4">
-                  <Zap className="h-6 w-6 text-white" />
-                </div>
-                <h3 className="text-xl font-semibold text-white mb-2">{idea.benefit_1_headline}</h3>
-                <p className="text-white/60">{idea.benefit_1_description}</p>
+              <div>
+                <h3 className="text-2xl font-black mb-3" style={{ color: theme.text }}>
+                  {idea.benefit_1_headline}
+                </h3>
+                <p className="text-lg font-light leading-relaxed" style={{ color: theme.textSecondary }}>
+                  {idea.benefit_1_description}
+                </p>
               </div>
             )}
             {idea.benefit_2_headline && (
-              <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center mb-4">
-                  <Shield className="h-6 w-6 text-white" />
-                </div>
-                <h3 className="text-xl font-semibold text-white mb-2">{idea.benefit_2_headline}</h3>
-                <p className="text-white/60">{idea.benefit_2_description}</p>
+              <div>
+                <h3 className="text-2xl font-black mb-3" style={{ color: theme.text }}>
+                  {idea.benefit_2_headline}
+                </h3>
+                <p className="text-lg font-light leading-relaxed" style={{ color: theme.textSecondary }}>
+                  {idea.benefit_2_description}
+                </p>
               </div>
             )}
             {idea.benefit_3_headline && (
-              <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-pink-600 flex items-center justify-center mb-4">
-                  <HeadphonesIcon className="h-6 w-6 text-white" />
-                </div>
-                <h3 className="text-xl font-semibold text-white mb-2">{idea.benefit_3_headline}</h3>
-                <p className="text-white/60">{idea.benefit_3_description}</p>
+              <div>
+                <h3 className="text-2xl font-black mb-3" style={{ color: theme.text }}>
+                  {idea.benefit_3_headline}
+                </h3>
+                <p className="text-lg font-light leading-relaxed" style={{ color: theme.textSecondary }}>
+                  {idea.benefit_3_description}
+                </p>
               </div>
             )}
           </div>
@@ -197,46 +315,55 @@ export default function PreviewPage() {
 
       {/* Testimonial Section */}
       {idea.testimonial_text && (
-        <section className="py-20 px-4">
-          <div className="container mx-auto max-w-3xl text-center">
-            <div className="bg-gradient-to-br from-white/10 to-white/5 rounded-3xl p-8 md:p-12 border border-white/10">
-              <svg className="w-12 h-12 text-white/20 mx-auto mb-6" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-              </svg>
-              <p className="text-xl md:text-2xl text-white/90 mb-6 italic">
+        <section id="testimonial" className="py-24 px-6 border-t" style={{ borderColor: theme.border }}>
+          <div className="container mx-auto max-w-3xl">
+            <blockquote>
+              <p
+                className="text-3xl sm:text-4xl font-black leading-tight mb-8"
+                style={{ color: theme.text }}
+              >
                 "{idea.testimonial_text}"
               </p>
-              <p className="text-white/50">{idea.testimonial_author}</p>
-            </div>
+              <cite className="text-lg font-medium not-italic" style={{ color: theme.textSecondary }}>
+                — {idea.testimonial_author}
+              </cite>
+            </blockquote>
           </div>
         </section>
       )}
 
       {/* FAQ Section */}
       {faqs.length > 0 && (
-        <section className="py-20 px-4 bg-white/5">
+        <section id="faq" className="py-24 px-6 border-t" style={{ borderColor: theme.border }}>
           <div className="container mx-auto max-w-2xl">
-            <h2 className="text-3xl font-bold text-white text-center mb-12">Frequently Asked Questions</h2>
-            <div className="space-y-4">
+            <h2 className="text-sm font-bold uppercase tracking-widest mb-16" style={{ color: theme.textSecondary }}>
+              Questions & Answers
+            </h2>
+            <div className="space-y-0">
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="bg-white/5 rounded-xl border border-white/10 overflow-hidden"
+                  className="border-b"
+                  style={{ borderColor: theme.border }}
                 >
                   <button
                     onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                    className="w-full px-6 py-4 flex items-center justify-between text-left"
+                    className="w-full py-6 flex items-center justify-between text-left"
                   >
-                    <span className="text-white font-medium">{faq.question}</span>
+                    <span className="text-xl font-bold pr-4" style={{ color: theme.text }}>
+                      {faq.question}
+                    </span>
                     {openFaq === index ? (
-                      <ChevronUp className="h-5 w-5 text-white/50" />
+                      <ChevronUp className="h-5 w-5 flex-shrink-0" style={{ color: theme.textSecondary }} />
                     ) : (
-                      <ChevronDown className="h-5 w-5 text-white/50" />
+                      <ChevronDown className="h-5 w-5 flex-shrink-0" style={{ color: theme.textSecondary }} />
                     )}
                   </button>
                   {openFaq === index && (
-                    <div className="px-6 pb-4">
-                      <p className="text-white/60">{faq.answer}</p>
+                    <div className="pb-6">
+                      <p className="text-lg font-light leading-relaxed" style={{ color: theme.textSecondary }}>
+                        {faq.answer}
+                      </p>
                     </div>
                   )}
                 </div>
@@ -247,45 +374,67 @@ export default function PreviewPage() {
       )}
 
       {/* Final CTA Section */}
-      <section className="py-20 px-4">
-        <div className="container mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-            {idea.final_cta_headline || `Ready to get started with ${idea.title}?`}
+      <section id="cta" className="py-24 px-6 border-t" style={{ borderColor: theme.border }}>
+        <div className="container mx-auto max-w-4xl">
+          <h2
+            className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[0.95] mb-8"
+            style={{ color: theme.text }}
+          >
+            {idea.final_cta_headline || 'Ready to get started?'}
           </h2>
-          <p className="text-white/60 mb-8">
-            Join thousands of businesses already using {idea.title} to transform their operations.
+          <p className="text-xl font-light mb-12 max-w-2xl" style={{ color: theme.textSecondary }}>
+            Join thousands already using {idea.title} to transform their business.
           </p>
           {!submitted ? (
-            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-              <Input
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 max-w-xl">
+              <input
                 type="email"
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-white/50 h-12"
                 required
+                className="flex-1 px-6 py-4 text-lg rounded-lg border-2 focus:outline-none transition-colors"
+                style={{
+                  borderColor: theme.border,
+                  color: theme.text,
+                  backgroundColor: theme.background,
+                }}
+                onFocus={(e) => e.target.style.borderColor = theme.primary}
+                onBlur={(e) => e.target.style.borderColor = theme.border}
               />
-              <Button type="submit" size="lg" className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white border-0 h-12 px-8">
+              <button
+                type="submit"
+                className="px-8 py-4 text-lg font-bold rounded-lg transition-colors"
+                style={{ backgroundColor: theme.primary, color: '#ffffff' }}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = theme.secondary}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = theme.primary}
+              >
                 {idea.final_cta_button || 'Get Started'}
-              </Button>
+              </button>
             </form>
           ) : (
-            <div className="bg-green-500/20 border border-green-500/30 rounded-lg p-4 max-w-md mx-auto">
-              <div className="flex items-center justify-center gap-2 text-green-400">
-                <Check className="h-5 w-5" />
-                <span>You're on the list!</span>
-              </div>
+            <div className="flex items-center gap-2 px-6 py-4 rounded-lg max-w-xl" style={{ backgroundColor: '#dcfce7', color: '#166534' }}>
+              <Check className="h-5 w-5" />
+              <span className="font-medium">You're on the list!</span>
             </div>
           )}
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-8 px-4 border-t border-white/10">
-        <div className="container mx-auto text-center">
-          <p className="text-white/40 text-sm">
-            &copy; {new Date().getFullYear()} {idea.title}. All rights reserved.
+      {/* Minimal Footer */}
+      <footer className="py-12 px-6 border-t" style={{ borderColor: theme.border }}>
+        <div className="container mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+          <p className="text-sm font-medium" style={{ color: theme.textSecondary }}>
+            © {new Date().getFullYear()} {idea.title}
           </p>
+          <div className="flex gap-8">
+            <a href="#" className="text-sm transition-colors hover:opacity-70" style={{ color: theme.textSecondary }}>
+              Privacy
+            </a>
+            <a href="#" className="text-sm transition-colors hover:opacity-70" style={{ color: theme.textSecondary }}>
+              Terms
+            </a>
+          </div>
         </div>
       </footer>
     </div>
